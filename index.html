@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Facility Encounter Form</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4da3ff">
+
+<style>
+:root{
+  --bg:#eef6ff; --panel:#ffffff; --border:#cfe3ff; --muted:#5b7aa6; --text:#0f2a44;
+  --accent:#4da3ff; --accent2:#7bbcff; --danger:#e53935; --warn:#b45309;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text);}
+header{ background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff; padding:18px 16px; }
+header h1{ margin:0; font-size:20px; }
+header p{ margin:6px 0 0; font-size:13px; opacity:.95; line-height:1.35; }
+.wrap{ max-width:1400px; margin:0 auto; padding:16px; }
+.grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+@media(min-width:1200px){ .grid{ grid-template-columns: 600px 1fr; align-items:start; } }
+.card{ background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; }
+h2{ margin:0 0 10px; font-size:14px; }
+label{ display:block; font-size:12px; color:var(--muted); margin:10px 0 6px; }
+input, select, textarea{ width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:#fff; font-size:13px; color:var(--text);}
+textarea{ min-height:80px; resize:vertical; }
+.row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.row3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+@media(max-width:820px){ .row, .row3{ grid-template-columns:1fr; } }
+.btnrow{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.btnrow3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:12px; }
+button{ width:100%; padding:10px; border-radius:10px; border:0; cursor:pointer; font-weight:650; font-size:13px; }
+.primary{ background:var(--accent); color:#fff; }
+.secondary{ background:#e8f2ff; color:var(--text); border:1px solid var(--border); }
+.danger{ background:rgba(229,57,53,.12); color:var(--danger); border:1px solid rgba(229,57,53,.25); }
+.warn{ background:rgba(180,83,9,.10); color:var(--warn); border:1px solid rgba(180,83,9,.25); }
+button:disabled{ opacity:.6; cursor:not-allowed; }
+.note{ font-size:12px; color:var(--muted); line-height:1.35; margin:10px 0 0; }
+.pill{ display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.35); font-size:11px; }
+.toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+.toolbar .left, .toolbar .right{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.badge{ display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid var(--border); background:#f3f8ff; color:var(--muted); font-size:11px; }
+.search{ min-width:260px; }
+table{ width:100%; border-collapse:collapse; font-size:12px; }
+th, td{ padding:8px; border-bottom:1px solid var(--border); vertical-align:top; }
+th{ background:#f0f6ff; text-align:left; position:sticky; top:0; z-index:1; }
+td.actions{ white-space:nowrap; }
+.mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.small{ font-size:12px; color:var(--muted); }
+.hint{ font-size:11px; color:var(--muted); margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Facility Encounter Form <span class="pill">Auto-saved • Manual Entry → CSV</span></h1>
+    <p>Enter facility in-charge details once. Records are saved automatically on this device so you can continue later.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+
+    <div>
+      <div class="card">
+        <h2>Facility In-Charge (saved for export)</h2>
+        <div class="row">
+          <div>
+            <label>In-charge Full Name</label>
+            <input id="inchargeName" type="text" placeholder="e.g., Nurse Aisha Bello"/>
+          </div>
+          <div>
+            <label>In-charge Phone Number</label>
+            <input id="inchargePhone" type="tel" placeholder="e.g., 08012345678"/>
+          </div>
+        </div>
+        <div class="btnrow3">
+          <button id="saveNowBtn" class="secondary" type="button">Save Now</button>
+          <button id="exportBackupBtn" class="secondary" type="button">Export Backup (JSON)</button>
+          <button id="wipeSavedBtn" class="danger" type="button">Clear Saved Data</button>
+        </div>
+        <p class="note"><span class="mono">Note:</span> Saved data stays in this browser (offline).</p>
+      </div>
+
+      <div class="card">
+        <h2>Enter Encounter</h2>
+
+        <div class="row">
+          <div>
+            <label>Date <span class="small">(required)</span></label>
+            <input id="date" type="date"/ required>
+          </div>
+          <div>
+            <label>Service <span class="small">(required)</span></label>
+            <select id="service" required>
+              <option value="">Select service…</option>
+              <option>ANC 1st Visit</option>
+<option>ANC Other Visits</option>
+<option>Delivery</option>
+<option>Postnatal Care</option>
+<option>Short Acting FP</option>
+<option>LARC FP</option>
+<option>Immunization</option>
+<option>Pneumonia</option>
+<option>Diarrhea</option>
+<option>Severe Acute Malnutrition</option>
+<option>Malaria</option>
+<option>Typhoid</option>
+<option>Hypertension</option>
+<option>Diabetes</option>
+<option>Respiratory Tract Infection</option>
+<option>Urinary Tract Infection</option>
+<option>Others</option>
+            </select>
+            <div id="otherServiceWrap" style="display:none">
+              <div class="hint">If you select <b>Others</b>, specify the service here.</div>
+              <input id="serviceOther" type="text" placeholder="Specify other service…"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>LGA <span class="small">(required)</span></label>
+            <select id="lga" required></select>
+          </div>
+          <div>
+            <label>Facility Name <span class="small">(required)</span></label>
+            <select id="facility" required></select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Full Name <span class="small">(required)</span></label>
+            <input id="fullname" type="text" placeholder="e.g., Amina Yusuf"/ required>
+          </div>
+          <div>
+            <label>Phone number</label>
+            <input id="phone" type="tel" placeholder="e.g., 08012345678"/ required>
+          </div>
+        </div>
+
+        <div class="row3">
+          <div>
+            <label>Age</label>
+            <input id="age" type="number" min="0" placeholder="Age in years"/ required>
+          </div>
+          <div>
+            <label>Sex</label>
+            <select id="sex" required><option value="">—</option><option>Female</option><option>Male</option></select>
+          </div>
+          <div>
+            <label>Disability</label>
+            <select id="disability" required><option value="">—</option><option>No</option><option>Yes</option></select>
+          </div>
+        </div>
+
+        <div class="row3">
+          <div>
+            <label>Scheme</label>
+            <select id="scheme" required><option value="">—</option><option>BHCPF</option><option>KADCHMA</option><option>VPP</option></select>
+          </div>
+          <div><label>ID</label><input id="idno" type="text" placeholder="e.g., Card No / Scheme ID"/ required></div>
+          <div><label></label><div class="hint">Scheme and ID are optional.</div></div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Reason for visit / Complaint</label>
+            <input id="complaint" type="text" placeholder="e.g., Fever, cough, abdominal pain, headache, routine check-up"/ required>
+            <div class="hint">Write the main complaint in a few words (no full history needed).</div>
+          </div>
+          <div>
+            <label>Outcome</label>
+            <select id="outcome" required><option value="">—</option><option>Discharged</option><option>Referred</option><option>Died</option></select>
+          </div>
+        </div>
+
+        <label>Care given / Drugs</label>
+        <textarea id="care" placeholder="e.g., RDT done; ORS+Zinc; Amoxicillin; Paracetamol; Referral advice…" required></textarea>
+        <div class="hint">List key care and drugs given (separate with commas or semicolons).</div>
+
+        <div class="row3">
+          <div>
+            <label>Referral</label>
+            <select id="referral" required><option value="">—</option><option>Yes</option><option>No</option></select>
+          </div>
+          <div>
+            <label>Repeat Visit</label>
+            <select id="repeatVisit" required><option value="">—</option><option>Yes</option><option>No</option></select>
+          </div>
+          <div>
+            <label>Notes (optional)</label>
+            <input id="notes" type="text" placeholder="Any additional note…"/>
+          </div>
+        </div>
+
+        <div class="btnrow">
+          <button id="addBtn" class="primary">Add Record</button>
+          <button id="resetBtn" class="secondary" type="button">Clear Form</button>
+        </div>
+        <p id="formMsg" class="note"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="summaryCard">
+        <div class="toolbar">
+          <div class="left">
+            <h2 style="margin:0">Monthly Summary</h2>
+            <span class="badge" id="summaryBadge">0 months</span>
+          </div>
+          <div class="right">
+            <select id="monthSelect" style="min-width:170px">
+              <option value="">All months</option>
+            </select>
+            <button id="downloadSummaryBtn" class="secondary" type="button" disabled>Download Summary CSV</button>
+          </div>
+        </div>
+        <div style="overflow:auto; margin-top:10px; border:1px solid var(--border); border-radius:12px;">
+          <table>
+            <thead><tr></tr></thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">Groups records by month using the selected <span class="mono">Date</span>.</p>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="left">
+            <h2 style="margin:0">Records</h2>
+            <span class="badge" id="countBadge">0 records</span>
+          </div>
+          <div class="right">
+            <input id="search" class="search" type="search" placeholder="Search name, facility, LGA, service…" />
+            <button id="downloadBtn" class="primary" disabled>Download CSV</button>
+            <button id="clearAllBtn" class="warn" disabled type="button">Clear Records</button>
+          </div>
+        </div>
+
+        <div style="overflow:auto; max-height: 700px; margin-top:10px; border:1px solid var(--border); border-radius:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Service</th><th>Other service</th><th>LGA</th><th>Facility</th><th>Full Name</th><th>Phone</th><th>Age</th>
+                <th>Sex</th><th>Disability</th><th>Scheme</th><th>ID</th><th>Complaint</th>
+                <th>Care/Drugs</th><th>Outcome</th><th>Referral</th><th>Repeat Visit</th>
+                <th>Notes</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="note" style="margin-top:10px"><span class="mono">Auto-save:</span> every add/edit/delete is saved automatically.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const FACILITIES_BY_LGA = {
+  "Birnin Gwari": [
+    "Anguwan Haladu Priamry Health Centre",
+    "Damari Primary Health Centre",
+    "Dogon Dawa Primary Health Centre",
+    "Kakangi Primary Health Centre (Birnin Gwari)",
+    "Kamfanin Doka Primary Health Centre",
+    "Kutemeshi Primary Health Centre",
+    "Kuyello Primary Health Centre",
+    "Maternal And Child Health Clinic Birnin Gwari",
+    "Randagi Primary Health Centre",
+    "Saulawa Primary Health Centre (Birnin Gwari)",
+    "Tabanni Primary Health Centre"
+  ],
+  "Chikun": [
+    "Buruku Primary Health Centre",
+    "Chikun Primary Health Centre",
+    "Gidan Daji Primary Health Centre",
+    "Gwagwada Primary Health Centre",
+    "Kakau Primary Health Centre",
+    "Kuriga Primary Health Centre",
+    "Mararraban Rido Primary Health Centre",
+    "Narayi Primary Health Centre",
+    "Nassarawa Primary Health Centre (Chikun)",
+    "Romi Primary Health Centre",
+    "Sabon Gari Primary Health Centre",
+    "Sabon Tasha Primary Health Centre",
+    "Tudun Wada Kujama Primary Health Centre"
+  ],
+  "Giwa": [
+    "Damahawayi Primary Health Centre",
+    "Galadimawa Primary Health Centre",
+    "Gangara Primary Health Centre (Giwa)",
+    "Giwa Primary Health Centre",
+    "Kakangi Primary Health Centre (Giwa)",
+    "Kaya Primary Health Centre",
+    "Kidandan Primary Health Centre",
+    "Panhauya Primary Health Centre",
+    "Shika Primary Health Centre",
+    "Wazata Primary Health Centre",
+    "Yakawada Primary Health Centre"
+  ],
+  "Igabi": [
+    "Farakwai Primary Health Care Centre",
+    "Gadan Gayan Primary Health Centre",
+    "Gwada Primary Health Centre",
+    "Gwaraji Primary Health Centre",
+    "Igabi Primary Health Centre",
+    "Jaji Comprehensive Health Centre",
+    "Mando Primary Health Centre",
+    "Mararaban Jos PrimaryHealth Centre",
+    "Rigachikun Primary Health Centre",
+    "Rigasa (Miyatti Allah) Primary Health Centre",
+    "Sabon Birni Daji Primary Health Centre",
+    "Zango Aya (Nhis) Primary Health Centre"
+  ],
+  "Ikara": [
+    "Auchan Primary Health Centre",
+    "Ikara Primary Health Centre",
+    "Kurmin Kogi Primary Health Centre",
+    "Kuya Primary Health Centre",
+    "Malikanci Primary Health Centre",
+    "Paki Primary Health Centre",
+    "Pala Primary Health Centre",
+    "Saulawa Primary Health Centre",
+    "Saya Saya Primary Health Centre",
+    "Wambai Primary Health Centre"
+  ],
+  "Jaba": [
+    "Ankung 'A' Primary Health Centre",
+    "Bitaro Primary Health Centre",
+    "Daddu Primary Health Centre",
+    "Fai Primary Health Centre",
+    "Forgyei Primary Health Centre",
+    "Kwoi Primary Health Centre",
+    "Nok Primary Health Centre",
+    "Sab-Zuro Primary Health Centre",
+    "Sabon Gari Chori Primary Health Centre",
+    "Samban Gida Primary Health Centre"
+  ],
+  "Jemaa": [
+    "Anguwan Fari Primary Health Centre",
+    "Asso Primary Health Centre",
+    "Atuku Primary Health Centre",
+    "Barde Primary Health Centre",
+    "Gidan Waya Primary Health Centre",
+    "Godogodo Primary Health Centre",
+    "Jagindi Gari Primary Health Centre",
+    "Kafanchan A Primary Health Centre",
+    "Kafanchan B Primary Health Centre",
+    "Kagoma Primary Health Centre",
+    "Maigizo Primary Health Centre",
+    "Takau Primary Health Centre"
+  ],
+  "Kachia": [
+    "Agunu Dutse Primary Health Centre",
+    "Ankwa Primary Health Centre",
+    "Awon Primary Health Centre",
+    "Bishini Primary Health Centre",
+    "Doka Primary Health Centre (Kachia)",
+    "Gidan Tagwai Primary Health Centre",
+    "Kachia Primary Health Centre",
+    "Katari Primary Health Clinic",
+    "Kurmin Mazuga Primary Health Centre",
+    "Kurmin Musa Primary Health Centre",
+    "Sabon Sarki Primary Health Centre",
+    "Tsauni Primary Health Centre"
+  ],
+  "Kaduna North": [
+    "Alh. Muazu Doka Memorial Primary Health Centre",
+    "Badarawa Primary Health Centre",
+    "Doka (Zakari Isah) Primary Health Care Centre",
+    "Hayin Banki Primary Health Centre",
+    "Junction Road Primary Health Care Centre",
+    "Kabala Primary Health Care Centre",
+    "Rafin Guza Primary Health Centre",
+    "Unguwan Rimi Primary Health Centre",
+    "Unguwar Dosa Primary Health Care",
+    "Unguwar Sarki Primary Health Centre",
+    "Unguwar Shanu Primary Health Centre",
+    "Warri Street Primary Health Centre"
+  ],
+  "Kaduna South": [
+    "Badikko Primary Health Centre",
+    "Barnawa (Hajiya Asamau) Primary Health Centre",
+    "Bima Road Primary Health Centre",
+    "Kabala West Primary Health Centre",
+    "Kagoro Road Primary Health Centre",
+    "Kakuri Hausa Primary Health Center",
+    "Kinkinau Primary Health Centre",
+    "Kubau Road Primary Health Center",
+    "Kurmin Gwari Primary Health Center",
+    "Makera Primary Health Centre",
+    "Television Primary Health Center",
+    "Unguwar Sanusi Primary Health Centre",
+    "Zango Road Primary Health Centre (TBL)"
+  ],
+  "Kagarko": [
+    "Akoti Primary Health Centre",
+    "Dogon Kurmi Primary Health Centre",
+    "Iddah Primary Health Centre",
+    "Jere Primary Health Centre",
+    "Kagarko Primary Health Centre",
+    "Kenyi Primary Health Centre",
+    "Kubacha Primary Health Centre",
+    "Kukui Primary Health Centre",
+    "Kurmin Jibrin Primary Health Centre",
+    "Kwasare Primary Health Centre"
+  ],
+  "Kajuru": [
+    "Buda Primary Health Centre",
+    "Iburu Primary Health Centre",
+    "Iri Gari Primary Health Centre",
+    "Kajuru Primary Health Centre",
+    "Kallah Primary Health Centre",
+    "Kasuwan Magani Primary Health Centre",
+    "Kufana Primary Health Centre",
+    "Maro Primary Health Center",
+    "Rimau Primary Health Centre",
+    "Tantatu Primary Health Centre"
+  ],
+  "Kaura": [
+    "Bondong Primary Health Centre",
+    "Fada Attakar Primary Health Centre",
+    "Fada Primary Health Centre",
+    "Kaura Primary Health Centre",
+    "Kukum Gida Primary Health Centre",
+    "Mallagum 2 Primary Health Centre",
+    "Manchok Primary Health Centre",
+    "Maraban Agban Primary Health Centre",
+    "Tachira Primary Health Centre",
+    "Turaki Buga Memorial Hospital"
+  ],
+  "Kauru": [
+    "Bakin Kogi Primary Health Center",
+    "Damakasuwa Primary Health Center",
+    "Dandaura Primary Health Center",
+    "Dokan Karji Primary Health Center",
+    "Kagadama Primary Health Center",
+    "Kamaru Primary Health Center",
+    "Kauru Primary Health Center",
+    "Kidugu Model Primary Health Centre",
+    "Kono Primary Health Center",
+    "Kwassam Primary Health Center",
+    "Rahama Primary Health Center"
+  ],
+  "Kubau": [
+    "Anchau Primary Health Centre",
+    "Damau Primary Health Centre",
+    "Dutsen Wai Primary Health Centre",
+    "Haskiya Primary Health Centre",
+    "Kamfani Maude Primary Health Centre",
+    "Kargi Primary Health Centre",
+    "Karreh Primary Health Centre",
+    "Kubau Primary Health Centre",
+    "Mah Primary Health Centre",
+    "Pambegua Primary Health Centre",
+    "Zuntu Model Primary Health Care"
+  ],
+  "Kudan": [
+    "Dangashi Primary Health Centre",
+    "Doka Primary Health Centre",
+    "Garu Primary Health Centre",
+    "Hunkuyi Primary Health Centre",
+    "Kauran Wali Model Primary Health Centre",
+    "Kudan Primary Health Centre",
+    "Likoro Primary Health Centre",
+    "Sabon Gari Primary Health Centre (Kudan)",
+    "Taba Primary Health Centre",
+    "Tashan Kade Primary Health Centre"
+  ],
+  "Lere": [
+    "Abadawa Primary Health Centre",
+    "Anguwar Bawa Primary Health Centre",
+    "Anguwar Hayatu Modern Primary Health Centre",
+    "Dan-Alhaji Primary Health Centre",
+    "Garun Kurama Primary Health Centre",
+    "Kaki Dare Primary Health Centre",
+    "Kayarda Primary Health Centre",
+    "Lazuru Primary Health Centre",
+    "Lere Primary Health Centre",
+    "Ramin Kura Primary Health Centre",
+    "Saminaka Comprehensive Health Centre"
+  ],
+  "Makarfi": [
+    "Dandamisa Primary Health Centre",
+    "Danguzuri Primary Health Centre",
+    "Gazara Primary Health Centre",
+    "Gimi Gari Primary Health Centre",
+    "Gubuchi Primary Health Centre",
+    "Gwanki Primary Health Centre",
+    "Kasuwan- Mata Primary Health Centre",
+    "Makarfi Primary Health Centre",
+    "Mayere Primary Health Centre",
+    "Nasarawan Doya Primary Health Centre"
+  ],
+  "Sabon Gari": [
+    "Abdulkwari Primary Health Centre",
+    "Anguwar Jaba Primary Health Center",
+    "Basawa Primary Health Centre",
+    "Chikaji Family Health Unit",
+    "Hanwa Primary Health Centre",
+    "Hayin Dogo Primary Health Centre",
+    "Jama'A Primary Health Centre",
+    "Kwata Family Health Unit",
+    "Sakadadi Model Primary Health Centre",
+    "Samaru Primary Health Centre",
+    "Zabi Primary Health Centre(Sabon Gari)"
+  ],
+  "Sanga": [
+    "Aboro Primary Health Centre",
+    "Ancha Makaranta Primary Health Centre",
+    "Angwar Nungu Primary Health Centre",
+    "Fadan Karshi Primary Health Centre",
+    "Fadan Nimzo Primary Health Centre",
+    "Gwantu Primary Health Centre",
+    "Kontagora Primary Health Centre",
+    "Langa Primary Health Centre",
+    "Mayir Primary Health Centre",
+    "Numbu Bashayi Primary Health Centre",
+    "Wasa Primary Health Centre"
+  ],
+  "Soba": [
+    "Awai Primary Health Centre",
+    "Dan Wata Primary Health Centre",
+    "Gamagira Primary Health Centre",
+    "Garu 2 Primary Health Centre",
+    "Kinkiba Primary Health Centre",
+    "Kwasallo Primary Health Centre",
+    "Rahama Primary Health Centre",
+    "Richifa Primary Health Centre",
+    "Soba Primary Health Centre",
+    "Turawa Primary Health Centre",
+    "Yakasai Primary Health Centre"
+  ],
+  "Zangon Kataf": [
+    "Anguwan Rimi Primary Health Centre",
+    "Fadan Kamantan Primary Health Centre",
+    "Farman Primary Health Centre",
+    "Gora Bafai Primary Health Centre",
+    "Kamuru Primary Health Centre",
+    "Kurmin Masara Primary Health Centre",
+    "Mabushi Primary Health Centre",
+    "Madakiya Primary Health Centre",
+    "Magamia Primary Health Centre",
+    "Zango Urban Primary Health Centre",
+    "Zonkwa Primary Health Centre"
+  ],
+  "Zaria": [
+    "Anguwan Alkali Primary Health Centre",
+    "Anguwan Dankali Primary Health Centre",
+    "Babban Dodo Primary Health Centre",
+    "Dambo Primary Health Centre",
+    "Durumi Primary Health Centre",
+    "Dutsen Abba Primary Health Centre",
+    "Gyallesu Primary Health Centre",
+    "Iyal Kwarbai Primary Health Centre",
+    "Rimin Doko Primary Health Centre",
+    "Tudun Wada Zaria Primary Health Centre",
+    "Tukur Tukur Primary Health Centre",
+    "Unguwan Fatika Primary Health Centre",
+    "Wuciciri Primary Health Centre"
+  ]
+};
+const STORAGE_KEY = "facility_encounter_form_saved_v2";
+
+const SERVICES = ["ANC 1st Visit", "ANC Other Visits", "Delivery", "Postnatal Care", "Short Acting FP", "LARC FP", "Immunization", "Pneumonia", "Diarrhea", "Severe Acute Malnutrition", "Malaria", "Typhoid", "Hypertension", "Diabetes", "Respiratory Tract Infection", "Urinary Tract Infection", "Others"];
+const SUMMARY_SERVICES = SERVICES.slice();
+const state = { rows: [], filterText: "" };
+
+function todayISO(){
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function isValidISODate(s){
+  if (!s) return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+  if (!m) return false;
+  const yyyy = Number(m[1]), mm = Number(m[2]), dd = Number(m[3]);
+  const d = new Date(yyyy, mm-1, dd);
+  return d.getFullYear()===yyyy && d.getMonth()===(mm-1) && d.getDate()===dd;
+}
+
+function isoToYearMonth(s){
+  if (!isValidISODate(s)) return "";
+  return s.slice(0,7);
+}
+
+function escapeCSV(v){
+  const s = (v ?? "").toString();
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g,'""')}"`;
+  return s;
+}
+
+function facilityMatchesLGA(lga, facility){
+  if (!lga || !facility) return false;
+  const list = FACILITIES_BY_LGA[lga] || [];
+  return list.includes(facility);
+}
+
+function setMsg(text, isWarn=false){
+  const el = $("formMsg");
+  el.textContent = text || "";
+  el.style.color = isWarn ? "var(--warn)" : "var(--muted)";
+}
+
+function toggleOtherService(){
+  const isOther = $("service").value === "Others";
+  $("otherServiceWrap").style.display = isOther ? "block" : "none";
+  if (!isOther) $("serviceOther").value = "";
+}
+
+function requiredOk(r){
+  const requiredFields = [
+    r.date, r.service, r.lga, r.facility, r.fullname, r.phone, r.age,
+    r.sex, r.disability, r.scheme, r.id, r.complaint, r.care,
+    r.outcome, r.referral, r.repeatVisit
+  ];
+  const allFilled = requiredFields.every(v => (v || "").toString().trim().length > 0);
+  const serviceOk = r.service !== "Others" || (r.serviceOther && r.serviceOther.trim().length > 0);
+  const dateOk = isValidISODate(r.date);
+  const locOk = facilityMatchesLGA(r.lga, r.facility);
+  return allFilled && serviceOk && dateOk && locOk;
+}
+
+function saveState(){
+  const payload = {
+    inchargeName: $("inchargeName").value || "",
+    inchargePhone: $("inchargePhone").value || "",
+    rows: state.rows
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+}
+
+function loadState(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try{
+    const data = JSON.parse(raw);
+    $("inchargeName").value = data.inchargeName || "";
+    $("inchargePhone").value = data.inchargePhone || "";
+    if (Array.isArray(data.rows)) state.rows = data.rows;
+  }catch(e){ console.warn("Failed to load saved data", e); }
+}
+
+function populateLGAs(){
+  const sel = $("lga");
+  sel.innerHTML = '<option value="">Select LGA…</option>';
+  Object.keys(FACILITIES_BY_LGA).sort().forEach(lga => {
+    const o = document.createElement("option");
+    o.value = lga; o.textContent = lga;
+    sel.appendChild(o);
+  });
+}
+
+function populateFacilities(){
+  const lga = $("lga").value;
+  const sel = $("facility");
+  sel.innerHTML = '<option value="">Select facility…</option>';
+  if (!lga || !FACILITIES_BY_LGA[lga]) return;
+  FACILITIES_BY_LGA[lga].forEach(f => {
+    const o = document.createElement("option");
+    o.value = f; o.textContent = f;
+    sel.appendChild(o);
+  });
+}
+
+function clearForm(){
+  $("date").value = todayISO();
+  $("service").value = "";
+  $("serviceOther").value = "";
+  toggleOtherService();
+  $("lga").value = "";
+  populateFacilities();
+  $("facility").value = "";
+  $("fullname").value = "";
+  $("phone").value = "";
+  $("age").value = "";
+  $("sex").value = "";
+  $("disability").value = "";
+  $("scheme").value = "";
+  $("idno").value = "";
+  $("complaint").value = "";
+  $("care").value = "";
+  $("outcome").value = "";
+  $("referral").value = "";
+  $("repeatVisit").value = "";
+  $("notes").value = "";
+  setMsg("");
+}
+
+function getFormRecord(){
+  return {
+    date: $("date").value.trim(),
+    service: $("service").value.trim(),
+    serviceOther: $("serviceOther").value.trim(),
+    lga: $("lga").value.trim(),
+    facility: $("facility").value.trim(),
+    fullname: $("fullname").value.trim(),
+    phone: $("phone").value.trim(),
+    age: $("age").value.trim(),
+    sex: $("sex").value.trim(),
+    disability: $("disability").value.trim(),
+    scheme: $("scheme").value.trim(),
+    id: $("idno").value.trim(),
+    complaint: $("complaint").value.trim(),
+    care: $("care").value.trim(),
+    outcome: $("outcome").value.trim(),
+    referral: $("referral").value.trim(),
+    repeatVisit: $("repeatVisit").value.trim(),
+    notes: $("notes").value.trim(),
+    _id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)
+  };
+}
+
+function applySearchFilter(rows){
+  const q = (state.filterText || "").toLowerCase();
+  if (!q) return rows;
+  return rows.filter(r => {
+    const hay = [
+      r.date,r.service,r.serviceOther,r.lga,r.facility,r.fullname,r.phone,r.age,r.scheme,r.id,r.complaint,r.care,r.notes
+    ].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function render(){
+  const tbody = $("tbody");
+  tbody.innerHTML = "";
+  const visible = applySearchFilter(state.rows);
+
+  for (const r of visible){
+    const tr = document.createElement("tr");
+    tr.dataset.rowId = r._id;
+    tr.innerHTML = `
+      <td>${r.date}</td>
+      <td>${r.service}</td>
+      <td>${r.service === "Others" ? (r.serviceOther || "") : ""}</td>
+      <td>${r.lga}</td>
+      <td>${r.facility}</td>
+      <td>${r.fullname}</td>
+      <td>${r.phone || ""}</td>
+      <td>${r.age || ""}</td>
+      <td>${r.sex || ""}</td>
+      <td>${r.disability || ""}</td>
+      <td>${r.scheme || ""}</td>
+      <td>${r.id || ""}</td>
+      <td>${r.complaint || ""}</td>
+      <td>${r.care || ""}</td>
+      <td>${r.outcome || ""}</td>
+      <td>${r.referral || ""}</td>
+      <td>${r.repeatVisit || ""}</td>
+      <td>${r.notes || ""}</td>
+      <td class="actions">
+        <button class="secondary" data-act="edit">Edit</button>
+        <button class="danger" data-act="del">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  $("countBadge").textContent = `${state.rows.length} record${state.rows.length === 1 ? "" : "s"}`;
+  $("downloadBtn").disabled = state.rows.length === 0;
+  $("clearAllBtn").disabled = state.rows.length === 0;
+  refreshSummary();
+}
+
+function downloadCSV(){
+  const header = [
+    "Date","Service","Other service","LGA","Facility Name","Full Name","Phone number","Age","Sex","Disability","Scheme","ID",
+    "Reason for visit/complaint","Care given/drugs","Outcome","Referral","Repeat Visit","Notes"
+  ];
+
+  const lines = [];
+
+  // Row 1: In-charge details only (not repeated in columns)
+  const firstRow = new Array(header.length).fill("");
+  firstRow[0] = "IN-CHARGE NAME";
+  firstRow[1] = $("inchargeName").value || "";
+  firstRow[2] = "IN-CHARGE PHONE";
+  firstRow[3] = $("inchargePhone").value || "";
+  lines.push(firstRow.map(escapeCSV).join(","));
+
+  // Row 2: header row for the table
+  lines.push(header.map(escapeCSV).join(","));
+
+  // Data rows (skip empties)
+  for (const r of state.rows){
+    const hasData = [r.date,r.service,r.lga,r.facility,r.fullname].some(v => (v||"").toString().trim().length>0);
+    if (!hasData) continue;
+
+    lines.push([
+      r.date,
+      r.service,
+      (r.service==="Others" ? (r.serviceOther||"") : ""),
+      r.lga,
+      r.facility,
+      r.fullname,
+      r.phone,
+      r.age,
+      r.sex,
+      r.disability,
+      r.scheme,
+      r.id,
+      r.complaint,
+      r.care,
+      r.outcome,
+      r.referral,
+      r.repeatVisit,
+      r.notes
+    ].map(escapeCSV).join(","));
+  }
+
+  const csv = lines.filter(line => line.trim().length > 0).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `facility_encounter_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// --- Editing ---
+function toInputCell(td, value, type="text"){
+  const el = document.createElement(type === "textarea" ? "textarea" : "input");
+  if (type !== "textarea") el.type = type;
+  el.value = value || "";
+  el.style.width = "100%";
+  el.style.minHeight = type === "textarea" ? "60px" : "auto";
+  td.innerHTML = "";
+  td.appendChild(el);
+  return el;
+}
+
+function startEdit(tr){
+  const rowId = tr.dataset.rowId;
+  const r = state.rows.find(x => x._id === rowId);
+  if (!r) return;
+
+  const tds = tr.querySelectorAll("td");
+  toInputCell(tds[0], r.date, "date");
+
+  const svcSel = document.createElement("select");
+  svcSel.style.width = "100%";
+  svcSel.innerHTML = '<option value=""></option>' + SERVICES.map(s=>`<option>${s}</option>`).join("");
+  svcSel.value = r.service || "";
+  tds[1].innerHTML = ""; tds[1].appendChild(svcSel);
+
+  const otherInput = document.createElement("input");
+  otherInput.type = "text";
+  otherInput.value = r.serviceOther || "";
+  otherInput.style.width = "100%";
+  tds[2].innerHTML = ""; tds[2].appendChild(otherInput);
+
+  function syncOther(){
+    const isOther = svcSel.value === "Others";
+    otherInput.disabled = !isOther;
+    if (!isOther) otherInput.value = "";
+  }
+  svcSel.addEventListener("change", syncOther);
+  syncOther();
+
+  const lgaSel = document.createElement("select");
+  lgaSel.style.width="100%";
+  lgaSel.innerHTML = '<option value=""></option>' + Object.keys(FACILITIES_BY_LGA).sort().map(l=>`<option value="${l}">${l}</option>`).join("");
+  lgaSel.value = r.lga || "";
+  tds[3].innerHTML=""; tds[3].appendChild(lgaSel);
+
+  const facSel = document.createElement("select");
+  facSel.style.width="100%";
+  function fillFac(){
+    facSel.innerHTML = '<option value=""></option>';
+    (FACILITIES_BY_LGA[lgaSel.value] || []).forEach(f => {
+      const o = document.createElement("option");
+      o.value = f; o.textContent = f;
+      facSel.appendChild(o);
+    });
+    facSel.value = r.facility || "";
+  }
+  lgaSel.addEventListener("change", () => { fillFac(); });
+  fillFac();
+  tds[4].innerHTML=""; tds[4].appendChild(facSel);
+
+  toInputCell(tds[5], r.fullname, "text");
+  toInputCell(tds[6], r.phone, "tel");
+  toInputCell(tds[7], r.age, "number");
+
+  const sexSel = document.createElement("select");
+  sexSel.style.width="100%";
+  sexSel.innerHTML = '<option value=""></option><option>Female</option><option>Male</option>';
+  sexSel.value = r.sex || "";
+  tds[8].innerHTML=""; tds[8].appendChild(sexSel);
+
+  const disSel = document.createElement("select");
+  disSel.style.width="100%";
+  disSel.innerHTML = '<option value=""></option><option>No</option><option>Yes</option>';
+  disSel.value = r.disability || "";
+  tds[9].innerHTML=""; tds[9].appendChild(disSel);
+
+  const schemeSel = document.createElement("select");
+  schemeSel.style.width="100%";
+  schemeSel.innerHTML = '<option value=""></option><option>BHCPF</option><option>KADCHMA</option><option>VPP</option>';
+  schemeSel.value = r.scheme || "";
+  tds[10].innerHTML=""; tds[10].appendChild(schemeSel);
+
+  toInputCell(tds[11], r.id, "text");
+  toInputCell(tds[12], r.complaint, "text");
+  toInputCell(tds[13], r.care, "textarea");
+
+  const outcomeSel = document.createElement("select");
+  outcomeSel.style.width="100%";
+  outcomeSel.innerHTML = '<option value=""></option><option>Discharged</option><option>Referred</option><option>Died</option>';
+  outcomeSel.value = r.outcome || "";
+  tds[14].innerHTML=""; tds[14].appendChild(outcomeSel);
+
+  const referralSel = document.createElement("select");
+  referralSel.style.width="100%";
+  referralSel.innerHTML = '<option value=""></option><option>Yes</option><option>No</option>';
+  referralSel.value = r.referral || "";
+  tds[15].innerHTML=""; tds[15].appendChild(referralSel);
+
+  const repeatSel = document.createElement("select");
+  repeatSel.style.width="100%";
+  repeatSel.innerHTML = '<option value=""></option><option>Yes</option><option>No</option>';
+  repeatSel.value = r.repeatVisit || "";
+  tds[16].innerHTML=""; tds[16].appendChild(repeatSel);
+
+  toInputCell(tds[17], r.notes, "text");
+
+  tds[18].innerHTML = '<button class="primary" data-act="save">Save</button> <button class="secondary" data-act="cancel">Cancel</button>';
+}
+
+function saveEdit(tr){
+  const rowId = tr.dataset.rowId;
+  const idx = state.rows.findIndex(x => x._id === rowId);
+  if (idx === -1) return;
+  const tds = tr.querySelectorAll("td");
+
+  const rec = {
+    ...state.rows[idx],
+    date: tds[0].querySelector("input").value,
+    service: tds[1].querySelector("select").value,
+    serviceOther: tds[2].querySelector("input").value.trim(),
+    lga: tds[3].querySelector("select").value,
+    facility: tds[4].querySelector("select").value,
+    fullname: tds[5].querySelector("input").value.trim(),
+    phone: tds[6].querySelector("input").value.trim(),
+    age: tds[7].querySelector("input").value.trim(),
+    sex: tds[8].querySelector("select").value,
+    disability: tds[9].querySelector("select").value,
+    scheme: tds[10].querySelector("select").value,
+    id: tds[11].querySelector("input").value.trim(),
+    complaint: tds[12].querySelector("input").value.trim(),
+    care: tds[13].querySelector("textarea").value.trim(),
+    outcome: tds[14].querySelector("select").value,
+    referral: tds[15].querySelector("select").value,
+    repeatVisit: tds[16].querySelector("select").value,
+    notes: tds[17].querySelector("input").value.trim()
+  };
+
+  if (!requiredOk(rec)){
+    alert("Required: Date, Service (and specify Others), LGA + matching Facility, Full Name.");
+    return;
+  }
+  state.rows[idx] = rec;
+  saveState();
+  render();
+}
+
+function deleteRow(rowId){
+  if (!confirm("Delete this record?")) return;
+  state.rows = state.rows.filter(r => r._id !== rowId);
+  saveState();
+  render();
+}
+
+// --- Monthly summary ---
+function monthLabel(ym){ const [y,m] = ym.split("-"); return `${m}/${y}`; }
+
+function computeSummary(){
+  const byMonth = new Map();
+  for (const r of state.rows){
+    const ym = isoToYearMonth(r.date);
+    if (!ym) continue;
+    if (!byMonth.has(ym)){
+      const init = { month: ym, total: 0 };
+      SUMMARY_SERVICES.forEach(s => init[s] = 0);
+      byMonth.set(ym, init);
+    }
+    const rec = byMonth.get(ym);
+    rec.total += 1;
+    const s = r.service || "";
+    if (SUMMARY_SERVICES.includes(s)) rec[s] += 1;
+    else rec["Others"] += 1;
+  }
+  return Array.from(byMonth.values()).sort((a,b)=> b.month.localeCompare(a.month));
+}
+
+function refreshMonthSelect(summary){
+  const sel = $("monthSelect");
+  const current = sel.value;
+  sel.innerHTML = '<option value="">All months</option>';
+  summary.forEach(r => {
+    const o = document.createElement("option");
+    o.value = r.month;
+    o.textContent = monthLabel(r.month);
+    sel.appendChild(o);
+  });
+  if (current && summary.some(x=>x.month===current)) sel.value = current;
+}
+
+function refreshSummary(){
+  const summary = computeSummary();
+  $("summaryBadge").textContent = `${summary.length} month${summary.length===1?"":"s"}`;
+  refreshMonthSelect(summary);
+
+  const theadRow = document.querySelector("#summaryCard thead tr");
+  theadRow.innerHTML = "";
+  const thM = document.createElement("th"); thM.textContent="Month"; theadRow.appendChild(thM);
+  const thT = document.createElement("th"); thT.textContent="Total Visits"; theadRow.appendChild(thT);
+
+  const labels = {
+    "ANC 1st Visit":"ANC 1st",
+    "ANC Other Visits":"ANC Other",
+    "Postnatal Care":"PNC",
+    "Short Acting FP":"Short FP",
+    "Severe Acute Malnutrition":"SAM",
+    "Respiratory Tract Infection":"RTI",
+    "Urinary Tract Infection":"UTI"
+  };
+  for (const s of SUMMARY_SERVICES){
+    const th = document.createElement("th");
+    th.textContent = labels[s] || s;
+    theadRow.appendChild(th);
+  }
+
+  const filterMonth = $("monthSelect").value;
+  const rowsToShow = filterMonth ? summary.filter(s=>s.month===filterMonth) : summary;
+
+  const tbody = $("summaryBody");
+  tbody.innerHTML = "";
+  for (const s of rowsToShow){
+    const tr = document.createElement("tr");
+    const cells = [];
+    cells.push(`<td>${monthLabel(s.month)}</td>`);
+    cells.push(`<td>${s.total}</td>`);
+    for (const key of SUMMARY_SERVICES) cells.push(`<td>${s[key] ?? 0}</td>`);
+    tr.innerHTML = cells.join("");
+    tbody.appendChild(tr);
+  }
+
+  $("downloadSummaryBtn").disabled = summary.length === 0;
+}
+
+function downloadSummaryCSV(){
+  const summary = computeSummary();
+  const filterMonth = $("monthSelect").value;
+  const rowsToExport = filterMonth ? summary.filter(s=>s.month===filterMonth) : summary;
+
+  const header = ["Month","Total Visits", ...SUMMARY_SERVICES];
+  const lines = [header.map(escapeCSV).join(",")];
+  for (const s of rowsToExport){
+    lines.push([
+      monthLabel(s.month),
+      s.total,
+      ...SUMMARY_SERVICES.map(k => s[k] ?? 0)
+    ].map(escapeCSV).join(","));
+  }
+  const csv = lines.join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `facility_monthly_summary_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// --- Backup ---
+function exportBackup(){
+  const payload = {
+    inchargeName: $("inchargeName").value || "",
+    inchargePhone: $("inchargePhone").value || "",
+    rows: state.rows
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `facility_encounter_backup_${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// --- Events ---
+$("service").addEventListener("change", toggleOtherService);
+$("lga").addEventListener("change", () => { $("facility").value = ""; populateFacilities(); });
+
+$("addBtn").addEventListener("click", (e) => {
+  e.preventDefault();
+  const rec = getFormRecord();
+  if (!requiredOk(rec)){
+    setMsg("Please fill required fields: Date, Service (and specify Others), LGA and a matching Facility, Full Name.", true);
+    return;
+  }
+  state.rows.unshift(rec);
+  saveState();
+  setMsg("Record added.");
+  render();
+  clearForm(); // auto-clear after add
+});
+
+$("resetBtn").addEventListener("click", (e) => { e.preventDefault(); clearForm(); });
+$("downloadBtn").addEventListener("click", downloadCSV);
+$("monthSelect").addEventListener("change", refreshSummary);
+$("downloadSummaryBtn").addEventListener("click", downloadSummaryCSV);
+
+$("clearAllBtn").addEventListener("click", () => {
+  if (!confirm("Clear records from the table? (This also clears saved records.)")) return;
+  state.rows = [];
+  saveState();
+  render();
+});
+
+$("search").addEventListener("input", (e) => { state.filterText = e.target.value || ""; render(); });
+
+$("tbody").addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const tr = e.target.closest("tr");
+  if (!tr) return;
+  const act = btn.dataset.act;
+  const rowId = tr.dataset.rowId;
+  if (act === "del") deleteRow(rowId);
+  if (act === "edit") startEdit(tr);
+  if (act === "cancel") render();
+  if (act === "save") saveEdit(tr);
+});
+
+$("saveNowBtn").addEventListener("click", () => { saveState(); alert("Saved."); });
+$("exportBackupBtn").addEventListener("click", exportBackup);
+
+$("wipeSavedBtn").addEventListener("click", () => {
+  if (!confirm("This will delete ALL saved data from this browser. Continue?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state.rows = [];
+  $("inchargeName").value = "";
+  $("inchargePhone").value = "";
+  render();
+  clearForm();
+  alert("Saved data cleared.");
+});
+
+["inchargeName","inchargePhone"].forEach(id => $(id).addEventListener("input", saveState));
+
+(function init(){
+  populateLGAs();
+  populateFacilities();
+  loadState();
+  $("date").value = todayISO();
+  toggleOtherService();
+  render();
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
+</script>
+</body>
+</html>
